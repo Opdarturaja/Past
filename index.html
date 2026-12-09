@@ -29,7 +29,7 @@
             padding-bottom: 50px;
         }
 
-        /* পরিষ্কার সাদা ও সবুজ টপ বার (কালো বার বাদ দেওয়া হয়েছে) */
+        /* পরিষ্কার সাদা ও সবুজ টপ বার */
         .top-navbar {
             background-color: var(--card-white);
             border-bottom: 1px solid var(--green-border);
@@ -49,9 +49,6 @@
             font-weight: 800;
             color: var(--primary-green);
             letter-spacing: -0.3px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
         .brand-badge {
@@ -97,7 +94,6 @@
             padding: 0 16px;
         }
 
-        /* মেইন হেডার */
         .hero-header {
             text-align: center;
             margin-bottom: 18px;
@@ -117,14 +113,14 @@
             font-weight: 500;
         }
 
-        /* API Key বার */
+        /* API Key বার (ব্রাউজার অটো-ফিল মুক্ত) */
         .api-bar {
             background: var(--card-white);
             border: 1.5px solid var(--green-border);
             border-radius: 14px;
-            padding: 8px 12px;
+            padding: 8px 10px;
             display: flex;
-            gap: 8px;
+            gap: 6px;
             align-items: center;
             margin-bottom: 14px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
@@ -138,6 +134,19 @@
             font-size: 13.5px;
             outline: none;
             width: 100%;
+            min-width: 0;
+        }
+
+        .api-clear-btn {
+            background: #f1f5f9;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
         }
 
         .api-save-btn {
@@ -181,7 +190,6 @@
             cursor: pointer;
         }
 
-        /* আপলোড ড্রপজোন কার্ড */
         .upload-dropzone {
             background: var(--card-white);
             border: 2px dashed var(--green-border);
@@ -224,7 +232,6 @@
             margin: 0 auto;
         }
 
-        /* ক্যামেরা ও ক্লিয়ার বাটন */
         .sub-actions {
             display: flex;
             gap: 10px;
@@ -312,7 +319,6 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.02);
         }
 
-        /* সিরিয়াল লিস্ট হেডার */
         .serial-summary-bar {
             display: flex;
             justify-content: space-between;
@@ -336,7 +342,6 @@
             border-radius: 20px;
         }
 
-        /* প্রতিটি ব্যক্তির সিরিয়াল কার্ড */
         .person-serial-card {
             background: var(--card-white);
             border-radius: 22px;
@@ -582,10 +587,11 @@
         <p>১ম, ২য়, ৩য় করে ধাপে ধাপে ছবি দিন — সব সিরিয়াল অনুযায়ী নিচে জমা থাকবে</p>
     </div>
 
-    <!-- API Key সেটিংস -->
+    <!-- API Key সেটিংস (type="text" ও autocomplete="off" দেওয়া হয়েছে যাতে ব্রাউজার অটো পাসওয়ার্ড না বসায়) -->
     <div class="api-bar" id="apiBar">
-        <input type="password" id="apiKeyInput" placeholder="এখানে আপনার Gemini API Key পেস্ট করুন">
-        <button type="button" class="api-save-btn" id="saveKeyBtn" onclick="saveKey()">Save</button>
+        <input type="text" id="apiKeyInput" name="gemini_custom_token_field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="এখানে আপনার AIzaSy... API Key পেস্ট করুন">
+        <button type="button" class="api-clear-btn" onclick="clearApiInput()">Clear</button>
+        <button type="button" class="api-save-btn" onclick="saveKey()">Save</button>
     </div>
 
     <div class="api-saved-tag" id="apiSavedTag">
@@ -634,7 +640,7 @@
         <span class="count-badge" id="totalCountBadge">মোট: ০ জন</span>
     </div>
 
-    <!-- এখানে ১ম, ২য়, ৩য় করে সিরিয়াল কার্ড থাকবে (শুরু থেকেই Serial #1 বক্স দেখা যাবে) -->
+    <!-- এখানে ১ম, ২য়, ৩য় করে সিরিয়াল কার্ড থাকবে -->
     <div id="serialListContainer"></div>
 </div>
 
@@ -661,16 +667,24 @@
     const copySvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
     const checkSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
-    // পেজ লোড হওয়ার সাথে সাথে API Key চেক ও নিচের কপি বক্সগুলো দেখানো
     window.addEventListener('DOMContentLoaded', () => {
         const saved = localStorage.getItem('gemini_nid_key');
-        if (saved && saved.trim().length > 10) {
+        if (saved && saved.trim().startsWith('AIza')) {
             apiKeyInput.value = saved.trim();
             apiBar.style.display = 'none';
             apiSavedTag.style.display = 'flex';
+        } else {
+            localStorage.removeItem('gemini_nid_key');
+            apiKeyInput.value = "";
         }
         renderInitialEmptyCard();
     });
+
+    function clearApiInput() {
+        apiKeyInput.value = "";
+        localStorage.removeItem('gemini_nid_key');
+        apiKeyInput.focus();
+    }
 
     function saveKey() {
         const key = (apiKeyInput.value || "").replace(/\s+/g, '');
@@ -679,12 +693,18 @@
             apiKeyInput.focus();
             return;
         }
+        if (!key.startsWith("AIza")) {
+            alert("ভুল Key! Gemini API Key অবশ্যই 'AIza' দিয়ে শুরু হয়। ব্রাউজারের অটো-ফিল পাসওয়ার্ড মুছে আসল API Key দিন।");
+            apiKeyInput.value = "";
+            apiKeyInput.focus();
+            return;
+        }
         apiKeyInput.value = key;
         localStorage.setItem('gemini_nid_key', key);
         apiBar.style.display = 'none';
         apiSavedTag.style.display = 'flex';
         statusMsg.style.color = "#048a4b";
-        statusMsg.innerText = "✅ API Key সেভ হয়েছে! এখন ১ম ছবি আপলোড করুন।";
+        statusMsg.innerText = "✅ API Key সফলভাবে সেভ হয়েছে! এখন ছবি দিন।";
     }
 
     function editKey() {
@@ -693,7 +713,6 @@
         apiKeyInput.focus();
     }
 
-    // শুরুতেই নিচে Serial #1-এর কপি বক্সগুলো দেখানোর ফাংশন
     function renderInitialEmptyCard() {
         serialListContainer.innerHTML = buildPersonCardHtml(1, null, {
             doc_type: "NID",
@@ -1039,8 +1058,8 @@
 
     async function extractAndAppendPerson(dataUrl, base64Data, serialNo) {
         const apiKey = (localStorage.getItem('gemini_nid_key') || apiKeyInput.value || "").replace(/\s+/g, '');
-        if (!apiKey) {
-            alert("আগে ওপরে আপনার Gemini API Key পেস্ট করে Save বাটনে ক্লিক করুন!");
+        if (!apiKey || !apiKey.startsWith('AIza')) {
+            alert("আগে ওপরে আপনার আসল Gemini API Key (AIzaSy...) পেস্ট করে Save বাটনে ক্লিক করুন!");
             editKey();
             scanQueue = [];
             return;
