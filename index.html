@@ -1,1134 +1,545 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NID Smart Copy - Data Extractor</title>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-mint: #f3faf6;
-            --card-white: #ffffff;
-            --field-bg: #f1f5f9;
-            --primary-green: #048a4b;
-            --green-dark: #065f46;
-            --green-light: #e6f6ee;
-            --green-border: #9be0be;
-            --navy-btn: #0f172a;
-            --text-dark: #0f172a;
-            --text-gray: #64748b;
-            --border-soft: #e2e8f0;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NID Smart Copy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, "Noto Sans Bengali", sans-serif;
+    background: #f3faf6;
+    color: #0f172a;
+    padding-bottom: 50px;
+  }
+  .navbar {
+    background: #ffffff;
+    border-bottom: 1px solid #9be0be;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .navbar h1 { font-size: 20px; color: #048a4b; }
+  .badge {
+    background: #e6f6ee;
+    border: 1px solid #9be0be;
+    color: #048a4b;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .wrap { max-width: 500px; margin: 0 auto; padding: 18px 16px; }
+  .title-area { text-align: center; margin-bottom: 16px; }
+  .title-area h2 { font-size: 24px; margin-bottom: 4px; }
+  .title-area p { font-size: 14px; color: #64748b; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* API Box */
+  .api-box {
+    background: #ffffff;
+    border: 1.5px solid #9be0be;
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .api-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding: 4px;
+  }
+  .btn-save {
+    background: #048a4b;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .api-locked {
+    display: none;
+    background: #e6f6ee;
+    border: 1.5px solid #048a4b;
+    color: #065f46;
+    padding: 10px 14px;
+    border-radius: 12px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .btn-edit {
+    background: #fff;
+    border: 1px solid #048a4b;
+    color: #048a4b;
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+  }
 
-        body {
-            font-family: 'Inter', 'Hind Siliguri', sans-serif;
-            background-color: var(--bg-mint);
-            color: var(--text-dark);
-            min-height: 100vh;
-            padding-bottom: 50px;
-        }
+  /* Upload & Camera */
+  .upload-box {
+    background: #ffffff;
+    border: 2px dashed #048a4b;
+    border-radius: 18px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .upload-box h3 { font-size: 18px; margin-bottom: 4px; }
+  .upload-box p { font-size: 13px; color: #64748b; }
 
-        .top-navbar {
-            background-color: var(--card-white);
-            border-bottom: 1px solid var(--green-border);
-            padding: 13px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 8px rgba(4, 138, 75, 0.06);
-        }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .btn-cam {
+    background: #ffffff;
+    border: 1.5px solid #048a4b;
+    color: #048a4b;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-reset {
+    background: #0f172a;
+    border: none;
+    color: #ffffff;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+  }
 
-        .brand-title {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--primary-green);
-        }
+  #camArea {
+    display: none;
+    background: #fff;
+    border: 1.5px solid #048a4b;
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  video { width: 100%; border-radius: 10px; background: #000; }
+  .btn-snap {
+    width: 100%;
+    background: #048a4b;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 8px;
+    cursor: pointer;
+  }
 
-        .brand-badge {
-            background: var(--green-light);
-            border: 1px solid var(--green-border);
-            border-radius: 7px;
-            padding: 3px 8px;
-            text-align: center;
-            line-height: 1.1;
-        }
+  .status {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #048a4b;
+    margin-bottom: 16px;
+  }
 
-        .brand-badge span {
-            display: block;
-            font-size: 8px;
-            font-weight: 800;
-            color: var(--primary-green);
-        }
-
-        .brand-badge small {
-            display: block;
-            font-size: 7px;
-            font-weight: 700;
-            background: var(--primary-green);
-            color: #ffffff;
-            padding: 1px 4px;
-            border-radius: 3px;
-            margin-top: 1px;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto;
-            padding: 20px 16px 0 16px;
-        }
-
-        .hero-header {
-            text-align: center;
-            margin-bottom: 16px;
-        }
-
-        .hero-header h1 {
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--text-dark);
-            margin-bottom: 4px;
-        }
-
-        .hero-header p {
-            font-size: 14px;
-            color: var(--text-gray);
-            font-weight: 500;
-        }
-
-        /* API Key ইনপুট বার */
-        .api-bar {
-            background: var(--card-white);
-            border: 1.5px solid var(--green-border);
-            border-radius: 14px;
-            padding: 8px 10px;
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            margin-bottom: 14px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-        }
-
-        .api-bar input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            font-size: 13.5px;
-            color: var(--text-dark);
-            outline: none;
-            min-width: 0;
-        }
-
-        .btn-mini-clear {
-            background: #f1f5f9;
-            color: #475569;
-            border: 1px solid #cbd5e1;
-            padding: 7px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-mini-save {
-            background: var(--primary-green);
-            color: #ffffff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        /* API Key সেভ ও লক হওয়ার পর সবুজ বার */
-        .api-locked-bar {
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--green-light);
-            border: 1.5px solid var(--primary-green);
-            color: var(--green-dark);
-            padding: 10px 14px;
-            border-radius: 14px;
-            font-size: 13.5px;
-            font-weight: 600;
-            margin-bottom: 14px;
-        }
-
-        .locked-info {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            overflow: hidden;
-        }
-
-        .masked-key-text {
-            font-family: monospace;
-            font-size: 12px;
-            background: #ffffff;
-            padding: 2px 6px;
-            border-radius: 5px;
-            border: 1px solid var(--green-border);
-            color: var(--primary-green);
-        }
-
-        .btn-mini-edit {
-            background: #ffffff;
-            border: 1.5px solid var(--primary-green);
-            color: var(--primary-green);
-            padding: 5px 12px;
-            border-radius: 8px;
-            font-size: 12.5px;
-            font-weight: 700;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        /* আপলোড বক্স */
-        .upload-label-box {
-            display: block;
-            background: var(--card-white);
-            border: 2px dashed var(--green-border);
-            border-radius: 22px;
-            padding: 26px 20px;
-            text-align: center;
-            cursor: pointer;
-            margin-bottom: 12px;
-            transition: 0.2s;
-            box-shadow: 0 4px 16px rgba(4, 138, 75, 0.04);
-        }
-
-        .upload-label-box:hover {
-            border-color: var(--primary-green);
-            background: #f0fdf4;
-        }
-
-        .upload-icon-circle {
-            width: 50px;
-            height: 50px;
-            margin: 0 auto 10px auto;
-            background: var(--green-light);
-            color: var(--primary-green);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 25px;
-        }
-
-        .upload-label-box h2 {
-            font-size: 19px;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 5px;
-        }
-
-        .upload-label-box p {
-            font-size: 13.5px;
-            color: var(--text-gray);
-        }
-
-        .visually-hidden-input {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            opacity: 0;
-            overflow: hidden;
-            z-index: -1;
-        }
-
-        /* ক্যামেরা ও রিস্ক্যান বাটন */
-        .action-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .btn-cam {
-            background: var(--card-white);
-            color: var(--primary-green);
-            border: 1.5px solid var(--green-border);
-            padding: 12px 10px;
-            border-radius: 13px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .btn-rescan {
-            background: var(--navy-btn);
-            color: #ffffff;
-            border: none;
-            padding: 12px 10px;
-            border-radius: 13px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        #cameraBox {
-            display: none;
-            background: var(--card-white);
-            border: 1.5px solid var(--green-border);
-            padding: 12px;
-            border-radius: 18px;
-            margin-bottom: 14px;
-            text-align: center;
-        }
-
-        video {
-            width: 100%;
-            max-height: 270px;
-            border-radius: 12px;
-            object-fit: cover;
-            background: #000000;
-        }
-
-        .cam-btn-group {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .btn-capture {
-            flex: 2;
-            background: var(--primary-green);
-            color: #ffffff;
-            border: none;
-            padding: 12px;
-            border-radius: 11px;
-            font-size: 14.5px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-close-cam {
-            flex: 1;
-            background: #fee2e2;
-            color: #b91c1c;
-            border: none;
-            padding: 12px;
-            border-radius: 11px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .preview-box {
-            display: none;
-            text-align: center;
-            margin-bottom: 14px;
-        }
-
-        .preview-box img {
-            width: 125px;
-            height: 155px;
-            object-fit: cover;
-            border-radius: 14px;
-            border: 2px solid #ffffff;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-        }
-
-        .status-pill {
-            background: var(--card-white);
-            border: 1px solid var(--border-soft);
-            border-radius: 12px;
-            padding: 11px 14px;
-            text-align: center;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--primary-green);
-            margin-bottom: 16px;
-        }
-
-        /* সিরিয়াল কন্ট্রোল বার */
-        .serial-control-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            padding: 0 4px;
-        }
-
-        .serial-title-text {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--green-dark);
-        }
-
-        .serial-right-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .count-badge {
-            background: var(--primary-green);
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 20px;
-        }
-
-        .btn-reset-list {
-            background: #fee2e2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        /* প্রতিটি ব্যক্তির সিরিয়াল ব্লক (২টি আলাদা কার্ড ডিজাইন সহ) */
-        .person-serial-wrapper {
-            margin-bottom: 26px;
-        }
-
-        .serial-divider-tag {
-            display: inline-block;
-            background: var(--navy-btn);
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 4px 12px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-        }
-
-        /* হুবহু স্ক্রিনশটের সাদা কার্ড ডিজাইন */
-        .white-section-card {
-            background: var(--card-white);
-            border-radius: 24px;
-            padding: 20px 16px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.045);
-            border: 1px solid #edf2f7;
-            margin-bottom: 16px;
-        }
-
-        .card-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            gap: 8px;
-        }
-
-        .card-header-row h2 {
-            font-size: 19px;
-            font-weight: 800;
-            color: var(--text-dark);
-            letter-spacing: -0.3px;
-        }
-
-        .pill-auto-copy {
-            font-size: 12px;
-            background: var(--green-light);
-            color: var(--primary-green);
-            padding: 5px 11px;
-            border-radius: 20px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .pill-tap-copy {
-            font-size: 12px;
-            background: #fff7ed;
-            color: #c2410c;
-            border: 1px solid #ffedd5;
-            padding: 5px 11px;
-            border-radius: 20px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .fields-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 11px;
-        }
-
-        .info-box {
-            background-color: var(--field-bg);
-            border-radius: 14px;
-            padding: 11px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            border: 1px solid transparent;
-            transition: 0.2s;
-        }
-
-        .info-box:focus-within {
-            border-color: var(--green-border);
-            background-color: #f8fafc;
-        }
-
-        .info-content {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .info-label {
-            font-size: 12.5px;
-            font-weight: 500;
-            color: #64748b;
-            margin-bottom: 3px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .copied-status-text {
-            color: var(--primary-green);
-            font-size: 11.5px;
-            font-weight: 700;
-        }
-
-        .info-content input, .info-content textarea {
-            width: 100%;
-            background: transparent;
-            border: none;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-dark);
-            font-family: inherit;
-            outline: none;
-        }
-
-        .info-content input::placeholder, .info-content textarea::placeholder {
-            color: #94a3b8;
-            font-weight: 500;
-        }
-
-        .info-content textarea {
-            resize: vertical;
-            min-height: 46px;
-            line-height: 1.4;
-            font-size: 14.5px;
-        }
-
-        /* ডান পাশের কপি আইকন বক্স */
-        .icon-copy-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            color: #64748b;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-            transition: 0.15s;
-        }
-
-        .icon-copy-btn:hover {
-            border-color: var(--primary-green);
-            color: var(--primary-green);
-        }
-
-        .icon-copy-btn.copied {
-            background: var(--primary-green);
-            border-color: var(--primary-green);
-            color: #ffffff;
-        }
-
-        /* নিচের সবুজ রি-কপি বাটন */
-        .btn-re-clipboard {
-            margin-top: 14px;
-            width: 100%;
-            background: var(--green-light);
-            border: 1.5px solid var(--green-border);
-            color: var(--primary-green);
-            padding: 12px 14px;
-            border-radius: 13px;
-            font-size: 13.5px;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            transition: 0.2s;
-        }
-
-        .btn-re-clipboard:hover {
-            background: #d1fae5;
-        }
-
-        #hiddenClipboard {
-            position: fixed;
-            top: -9999px;
-            left: -9999px;
-            opacity: 0;
-        }
-    </style>
+  /* Cards */
+  .card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 18px 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    margin-bottom: 16px;
+    border: 1px solid #e2e8f0;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .card-head h3 { font-size: 18px; }
+  .tag-green {
+    background: #e6f6ee;
+    color: #048a4b;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .tag-orange {
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .field {
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .field-left { flex: 1; }
+  .field-left label {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+  .field-left input, .field-left textarea {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    font-weight: bold;
+    color: #0f172a;
+    outline: none;
+  }
+  .copy-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .copy-btn.done { background: #048a4b; color: #fff; border-color: #048a4b; }
+  .btn-recopy {
+    width: 100%;
+    background: #e6f6ee;
+    border: 1px solid #9be0be;
+    color: #048a4b;
+    padding: 11px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+</style>
 </head>
 <body>
 
-<header class="top-navbar">
-    <div class="brand-title">NID Smart Copy</div>
-    <div class="brand-badge">
-        <span>NID</span>
-        <small>Smart Copy</small>
-    </div>
-</header>
-
-<div class="container">
-    <div class="hero-header">
-        <h1>NID Data Extractor</h1>
-        <p>জাতীয় পরিচয়পত্র বা জন্ম নিবন্ধনের ছবি আপলোড করুন</p>
-    </div>
-
-    <!-- API Key আনলক ইনপুট বক্স -->
-    <div class="api-bar" id="apiBar">
-        <input type="text" id="apiKeyInput" autocomplete="off" spellcheck="false" placeholder="এখানে Gemini API Key পেস্ট করুন">
-        <button type="button" class="btn-mini-clear" onclick="clearApiKey()">Clear</button>
-        <button type="button" class="btn-mini-save" onclick="saveAndLockApiKey()">Save</button>
-    </div>
-
-    <!-- API Key সেভ ও লক হওয়ার পর সবুজ বার -->
-    <div class="api-locked-bar" id="apiLockedBar">
-        <div class="locked-info">
-            <span>🔒 API Key সেভ করা আছে</span>
-            <span class="masked-key-text" id="maskedKeyPreview">AIza••••</span>
-        </div>
-        <button type="button" class="btn-mini-edit" onclick="unlockApiKey()">পরিবর্তন</button>
-    </div>
-
-    <!-- আপলোড বক্স -->
-    <label for="imageInput" class="upload-label-box" id="dropZoneLabel">
-        <div class="upload-icon-circle">📄</div>
-        <h2>Upload NID / Birth Image</h2>
-        <p>এখানে ক্লিক করে ছবি সিলেক্ট করুন (JPG, PNG, WEBP)</p>
-    </label>
-    <input type="file" id="imageInput" class="visually-hidden-input" accept="image/*" multiple>
-    <input type="file" id="nativeCameraInput" class="visually-hidden-input" accept="image/*" capture="environment">
-
-    <!-- ক্যামেরা ও আবার স্ক্যান বাটন -->
-    <div class="action-row">
-        <button type="button" class="btn-cam" onclick="openCamera()">📷 ক্যামেরা দিয়ে তুলুন</button>
-        <button type="button" class="btn-rescan" onclick="rescanLast()">🔄 আবার স্ক্যান করুন</button>
-    </div>
-
-    <!-- লাইভ ক্যামেরা বক্স -->
-    <div id="cameraBox">
-        <video id="video" autoplay playsinline muted></video>
-        <div class="cam-btn-group">
-            <button type="button" class="btn-capture" onclick="capturePhoto()">📸 ছবি তুলুন</button>
-            <button type="button" class="btn-close-cam" onclick="stopCamera()">বন্ধ করুন</button>
-        </div>
-    </div>
-
-    <canvas id="canvas" style="display:none;"></canvas>
-
-    <!-- প্রিভিউ -->
-    <div class="preview-box" id="previewBox">
-        <img id="previewImg" src="" alt="Preview">
-    </div>
-
-    <!-- স্ট্যাটাস -->
-    <div class="status-pill" id="statusMsg">১ম NID বা জন্ম নিবন্ধনের ছবি আপলোড করুন বা ক্যামেরায় তুলুন</div>
-
-    <!-- সিরিয়াল কাউন্টার ও রিসেট -->
-    <div class="serial-control-bar">
-        <span class="serial-title-text">সিরিয়াল তালিকা (১ম, ২য়, ৩য়...)</span>
-        <div class="serial-right-actions">
-            <span class="count-badge" id="totalCountBadge">মোট: ০ জন</span>
-            <button type="button" class="btn-reset-list" onclick="resetAllSerials()">রিসেট</button>
-        </div>
-    </div>
-
-    <!-- নিচের Extracted Information এবং Parents (EN) & Address কার্ডগুলো -->
-    <div id="serialListContainer"></div>
+<div class="navbar">
+  <h1>NID Smart Copy</h1>
+  <span class="badge">NID Smart Copy</span>
 </div>
 
-<textarea id="hiddenClipboard" readonly></textarea>
+<div class="wrap">
+  <div class="title-area">
+    <h2>NID Data Extractor</h2>
+    <p>জাতীয় পরিচয়পত্র বা জন্ম নিবন্ধনের ছবি আপলোড করুন</p>
+  </div>
+
+  <!-- API Key Section -->
+  <div class="api-box" id="apiBox">
+    <input type="text" id="apiInput" placeholder="এখানে Gemini API Key পেস্ট করুন">
+    <button type="button" class="btn-save" id="saveBtn">Save</button>
+  </div>
+
+  <div class="api-locked" id="apiLocked">
+    <span>🔒 API Key সেভ করা আছে</span>
+    <button type="button" class="btn-edit" id="editBtn">পরিবর্তন</button>
+  </div>
+
+  <!-- Upload Box -->
+  <div class="upload-box" id="uploadBox">
+    <div style="font-size:32px; margin-bottom:6px;">📄</div>
+    <h3>Upload NID / Birth Image</h3>
+    <p>এখানে ক্লিক করে ছবি সিলেক্ট করুন (JPG, PNG, WEBP)</p>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
+  <input type="file" id="mobileCamInput" accept="image/*" capture="environment" style="display:none;">
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button type="button" class="btn-cam" id="camBtn">📷 ক্যামেরা দিয়ে তুলুন</button>
+    <button type="button" class="btn-reset" id="resetBtn">🗑️ তালিকা রিসেট</button>
+  </div>
+
+  <!-- Live Camera -->
+  <div id="camArea">
+    <video id="video" autoplay playsinline></video>
+    <button type="button" class="btn-snap" id="snapBtn">📸 ছবি তুলুন ও স্ক্যান করুন</button>
+  </div>
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <!-- Status -->
+  <div class="status" id="statusBox">১ম NID বা জন্ম নিবন্ধনের ছবি দিন</div>
+
+  <!-- Cards Container -->
+  <div id="cardsContainer"></div>
+</div>
 
 <script>
-    var apiBar = document.getElementById('apiBar');
-    var apiLockedBar = document.getElementById('apiLockedBar');
-    var apiKeyInput = document.getElementById('apiKeyInput');
-    var maskedKeyPreview = document.getElementById('maskedKeyPreview');
-    var imageInput = document.getElementById('imageInput');
-    var nativeCameraInput = document.getElementById('nativeCameraInput');
-    var cameraBox = document.getElementById('cameraBox');
-    var video = document.getElementById('video');
-    var canvas = document.getElementById('canvas');
-    var previewBox = document.getElementById('previewBox');
-    var previewImg = document.getElementById('previewImg');
-    var statusMsg = document.getElementById('statusMsg');
-    var serialListContainer = document.getElementById('serialListContainer');
-    var totalCountBadge = document.getElementById('totalCountBadge');
+  var apiBox = document.getElementById("apiBox");
+  var apiLocked = document.getElementById("apiLocked");
+  var apiInput = document.getElementById("apiInput");
+  var saveBtn = document.getElementById("saveBtn");
+  var editBtn = document.getElementById("editBtn");
+  var uploadBox = document.getElementById("uploadBox");
+  var fileInput = document.getElementById("fileInput");
+  var mobileCamInput = document.getElementById("mobileCamInput");
+  var camBtn = document.getElementById("camBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var camArea = document.getElementById("camArea");
+  var video = document.getElementById("video");
+  var snapBtn = document.getElementById("snapBtn");
+  var canvas = document.getElementById("canvas");
+  var statusBox = document.getElementById("statusBox");
+  var cardsContainer = document.getElementById("cardsContainer");
 
-    var stream = null;
-    var personCounter = 0;
-    var scanQueue = [];
-    var isProcessingQueue = false;
-    var hasPlaceholder = false;
-    var lastScannedDataUrl = null;
+  var stream = null;
+  var serialCount = 0;
+  var isEmptyState = true;
 
-    var copyIconSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-    var checkIconSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-
-    // ৩-স্তরের পার্মানেন্ট স্টোরেজ (localStorage + Cookie + window.name) যাতে রিফ্রেশে কখনোই না হারায়
-    function persistKeyEverywhere(key) {
-        try { localStorage.setItem('gemini_nid_key', key); } catch (e) {}
-        try {
-            var d = new Date();
-            d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
-            document.cookie = "gemini_nid_key=" + encodeURIComponent(key) + ";expires=" + d.toUTCString() + ";path=/;SameSite=Lax";
-        } catch (e) {}
-        try { window.name = "GEMINI_KEY:" + key; } catch (e) {}
+  // ১. API Key সেভ ও লোড
+  function loadKey() {
+    var k = localStorage.getItem("nid_gemini_key") || "";
+    if (k.length > 5) {
+      apiInput.value = k;
+      apiBox.style.display = "none";
+      apiLocked.style.display = "flex";
     }
+  }
 
-    function readPersistedKey() {
-        var found = "";
-        try { found = localStorage.getItem('gemini_nid_key') || ""; } catch (e) {}
-        if (!found) {
-            try {
-                var match = document.cookie.match(/(?:^|;\s*)gemini_nid_key=([^;]*)/);
-                if (match) found = decodeURIComponent(match[1]);
-            } catch (e) {}
-        }
-        if (!found && window.name && window.name.indexOf("GEMINI_KEY:") === 0) {
-            found = window.name.replace("GEMINI_KEY:", "");
-        }
-        return (found || "").replace(/\s+/g, '');
+  saveBtn.onclick = function() {
+    var k = apiInput.value.trim();
+    if (k.length < 6) {
+      alert("আগে সঠিক Gemini API Key দিন!");
+      return;
     }
+    localStorage.setItem("nid_gemini_key", k);
+    apiBox.style.display = "none";
+    apiLocked.style.display = "flex";
+    statusBox.innerText = "✅ API Key সেভ ও লক হয়েছে! এখন ছবি দিন।";
+  };
 
-    function removePersistedKey() {
-        try { localStorage.removeItem('gemini_nid_key'); } catch (e) {}
-        try { document.cookie = "gemini_nid_key=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"; } catch (e) {}
-        try { window.name = ""; } catch (e) {}
+  editBtn.onclick = function() {
+    apiLocked.style.display = "none";
+    apiBox.style.display = "flex";
+    apiInput.focus();
+  };
+
+  // ২. আপলোড ক্লিক
+  uploadBox.onclick = function() {
+    fileInput.click();
+  };
+
+  fileInput.onchange = function() {
+    if (this.files && this.files.length > 0) {
+      for (var i = 0; i < this.files.length; i++) {
+        processFile(this.files[i]);
+      }
+      this.value = "";
     }
+  };
 
-    function applyLockedUI(key) {
-        var shortPreview = key.length > 8 ? (key.substring(0, 6) + "••••" + key.slice(-4)) : "••••••";
-        maskedKeyPreview.innerText = shortPreview;
-        apiBar.style.display = 'none';
-        apiLockedBar.style.display = 'flex';
+  mobileCamInput.onchange = function() {
+    if (this.files && this.files.length > 0) {
+      processFile(this.files[0]);
+      this.value = "";
     }
+  };
 
-    function saveAndLockApiKey() {
-        var key = (apiKeyInput.value || "").replace(/\s+/g, '');
-        if (key.length < 10) {
-            alert("আগে বক্সে আপনার সঠিক Gemini API Key পেস্ট করুন!");
-            apiKeyInput.focus();
-            return;
-        }
-        apiKeyInput.value = key;
-        persistKeyEverywhere(key);
-        applyLockedUI(key);
-        statusMsg.style.color = "#048a4b";
-        statusMsg.innerText = "🔒 API Key স্থায়ীভাবে সেভ ও লক হয়েছে! এখন ছবি দিন।";
-    }
-
-    function unlockApiKey() {
-        apiLockedBar.style.display = 'none';
-        apiBar.style.display = 'flex';
-        apiKeyInput.focus();
-    }
-
-    function clearApiKey() {
-        apiKeyInput.value = "";
-        removePersistedKey();
-        apiKeyInput.focus();
-    }
-
-    // পেজ লোড হওয়ার সাথে সাথে API Key রিস্টোর ও নিচের দুটি কপি কার্ড রেন্ডার করা
-    (function initPage() {
-        var saved = readPersistedKey();
-        if (saved.length >= 10) {
-            apiKeyInput.value = saved;
-            persistKeyEverywhere(saved);
-            applyLockedUI(saved);
-        } else {
-            apiBar.style.display = 'flex';
-            apiLockedBar.style.display = 'none';
-        }
-        showPlaceholderCard();
-    })();
-
-    imageInput.addEventListener('change', function() {
-        if (this.files && this.files.length > 0) {
-            handleFiles(this.files);
-            this.value = "";
-        }
-    });
-
-    nativeCameraInput.addEventListener('change', function() {
-        if (this.files && this.files.length > 0) {
-            handleFiles(this.files);
-            this.value = "";
-        }
-    });
-
-    function handleFiles(fileList) {
-        stopCamera();
-        var files = Array.prototype.slice.call(fileList);
-        files.forEach(function(file) {
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                var img = new Image();
-                img.onload = function() {
-                    var compressed = compressImage(img, img.width, img.height);
-                    lastScannedDataUrl = compressed;
-                    previewImg.src = compressed;
-                    previewBox.style.display = 'block';
-                    enqueueScan(compressed);
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+  // ৩. ক্যামেরা ওপেন
+  camBtn.onclick = function() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+        .then(function(s) {
+          stream = s;
+          video.srcObject = s;
+          camArea.style.display = "block";
+          statusBox.innerText = "কার্ড ধরে নিচের 'ছবি তুলুন' বাটনে চাপুন";
+        })
+        .catch(function() {
+          mobileCamInput.click();
         });
+    } else {
+      mobileCamInput.click();
     }
+  };
 
-    function openCamera() {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            navigator.mediaDevices.getUserMedia({
-                video: { facingMode: "environment" },
-                audio: false
-            }).then(function(mediaStream) {
-                stream = mediaStream;
-                video.srcObject = stream;
-                video.play();
-                cameraBox.style.display = 'block';
-                statusMsg.style.color = "#b45309";
-                statusMsg.innerText = "কার্ড ফ্রেমে ধরে 'ছবি তুলুন' বাটনে চাপুন";
-            }).catch(function() {
-                nativeCameraInput.click();
-            });
-        } else {
-            nativeCameraInput.click();
-        }
-    }
+  snapBtn.onclick = function() {
+    if (!video.videoWidth) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    var base64 = canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
+    scanImage(base64);
+  };
 
-    function stopCamera() {
-        if (stream) {
-            stream.getTracks().forEach(function(t) { t.stop(); });
-            stream = null;
-        }
-        cameraBox.style.display = 'none';
-    }
+  resetBtn.onclick = function() {
+    serialCount = 0;
+    isEmptyState = true;
+    renderCards(1, {});
+    statusBox.innerText = "তালিকা রিসেট হয়েছে। ১ম ছবি দিন।";
+  };
 
-    function capturePhoto() {
-        if (!video.videoWidth) return;
-        var compressed = compressImage(video, video.videoWidth, video.videoHeight);
-        lastScannedDataUrl = compressed;
-        previewImg.src = compressed;
-        previewBox.style.display = 'block';
-        enqueueScan(compressed);
-        statusMsg.style.color = "#0369a1";
-        statusMsg.innerText = "📸 ছবি তোলা হয়েছে! পরের জনের ছবিও তুলতে পারেন...";
-    }
-
-    function rescanLast() {
-        if (!lastScannedDataUrl) {
-            alert("আগে একটি ছবি আপলোড করুন বা ক্যামেরায় তুলুন!");
-            return;
-        }
-        enqueueScan(lastScannedDataUrl);
-    }
-
-    function resetAllSerials() {
-        personCounter = 0;
-        scanQueue = [];
-        lastScannedDataUrl = null;
-        previewBox.style.display = 'none';
-        showPlaceholderCard();
-        statusMsg.style.color = "#048a4b";
-        statusMsg.innerText = "তালিকা রিসেট করা হয়েছে। ১ম ছবি দিন।";
-    }
-
-    function compressImage(sourceEl, width, height) {
-        var maxDim = 960;
-        var w = width;
-        var h = height;
-        if (w > maxDim || h > maxDim) {
-            if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-            } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-            }
+  function processFile(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var max = 950;
+        var w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w > h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
         }
         canvas.width = w;
         canvas.height = h;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(sourceEl, 0, 0, w, h);
-        return canvas.toDataURL('image/jpeg', 0.8);
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var base64 = canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
+        scanImage(base64);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ৪. Gemini API দিয়ে ডেটা বের করা
+  function scanImage(base64Data) {
+    var key = (localStorage.getItem("nid_gemini_key") || apiInput.value).trim();
+    if (key.length < 6) {
+      alert("আগে ওপরে আপনার Gemini API Key দিয়ে Save বাটনে চাপুন!");
+      return;
     }
 
-    function enqueueScan(dataUrl) {
-        var base64Data = dataUrl.split(',')[1];
-        scanQueue.push(base64Data);
-        processQueue();
+    var nextNo = serialCount + 1;
+    statusBox.innerText = "⏳ Serial #" + nextNo + " স্ক্যান চলছে... অপেক্ষা করুন";
+
+    var prompt = "Extract Bangladesh NID or Birth Certificate info. Return ONLY JSON: " +
+      "{\"name_bn\":\"\",\"name_en\":\"\",\"father_bn\":\"\",\"father_en\":\"\",\"mother_bn\":\"\",\"mother_en\":\"\",\"dob\":\"DD-MM-YYYY\",\"id_number\":\"\",\"address_bn\":\"\",\"address_en\":\"\"} " +
+      "Rules: name_en in UPPERCASE, dob in DD-MM-YYYY, id_number in English digits.";
+
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + key, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+          ]
+        }],
+        generationConfig: { response_mime_type: "application/json" }
+      })
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(result) {
+      if (result.error) throw new Error(result.error.message);
+      var text = result.candidates[0].content.parts[0].text;
+      var data = JSON.parse(text);
+
+      if (isEmptyState) {
+        cardsContainer.innerHTML = "";
+        isEmptyState = false;
+      }
+      serialCount++;
+      renderCards(serialCount, data, true);
+      autoCopy(serialCount);
+    })
+    .catch(function(err) {
+      statusBox.innerText = "❌ সমস্যা: " + err.message;
+    });
+  }
+
+  // ৫. নিচের দুটি কার্ড তৈরি (Extracted Information + Parents & Address)
+  function renderCards(idx, d, append) {
+    var html =
+      '<div style="margin-bottom:24px;">' +
+        '<div style="font-weight:bold; margin-bottom:8px; color:#048a4b;">Serial #' + idx + '</div>' +
+        '<div class="card">' +
+          '<div class="card-head"><h3>Extracted Information</h3><span class="tag-green">✓ Auto-Copy</span></div>' +
+          makeField("নাম (Name)", "f-" + idx + "-1", d.name_bn || "") +
+          makeField("Name (English)", "f-" + idx + "-2", (d.name_en || "").toUpperCase()) +
+          makeField("পিতার নাম (বাংলা)", "f-" + idx + "-3", d.father_bn || "") +
+          makeField("মাতার নাম (বাংলা)", "f-" + idx + "-4", d.mother_bn || "") +
+          makeField("Date of Birth", "f-" + idx + "-5", d.dob || "") +
+          makeField("NID / Birth Number", "f-" + idx + "-6", d.id_number || "") +
+          '<button type="button" class="btn-recopy" onclick="autoCopy(' + idx + ')">🔄 উপরের তথ্যগুলো আবার আলাদাভাবে ক্লিপবোর্ডে জমা করুন</button>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-head"><h3>Parents (EN) & Address</h3><span class="tag-orange">🔒 Tap icon to copy</span></div>' +
+          makeField("Father\'s Name (English)", "f-" + idx + "-7", d.father_en || "") +
+          makeField("Mother\'s Name (English)", "f-" + idx + "-8", d.mother_en || "") +
+          makeField("ঠিকানা (বাংলা — Address Bangla)", "f-" + idx + "-9", d.address_bn || "") +
+          makeField("Address (English)", "f-" + idx + "-10", d.address_en || "") +
+        '</div>' +
+      '</div>';
+
+    if (append) {
+      cardsContainer.insertAdjacentHTML("beforeend", html);
+    } else {
+      cardsContainer.innerHTML = html;
     }
+  }
 
-    function processQueue() {
-        if (isProcessingQueue || scanQueue.length === 0) return;
-        isProcessingQueue = true;
+  function makeField(label, id, val) {
+    return '<div class="field">' +
+      '<div class="field-left"><label>' + label + '</label><input type="text" id="' + id + '" value="' + val.replace(/"/g, '"') + '" placeholder="Extracted data"></div>' +
+      '<button type="button" class="copy-btn" onclick="copyOne(\'' + id + '\', this)">📋</button>' +
+    '</div>';
+  }
 
-        function next() {
-            if (scanQueue.length === 0) {
-                isProcessingQueue = false;
-                return;
-            }
-            var base64 = scanQueue.shift();
-            var nextSerial = personCounter + 1;
-            extractData(base64, nextSerial).then(next);
-        }
-        next();
+  function copyOne(id, btn) {
+    var el = document.getElementById(id);
+    if (!el || !el.value.trim()) return;
+    navigator.clipboard.writeText(el.value.trim());
+    btn.innerText = "✓";
+    btn.classList.add("done");
+    setTimeout(function() {
+      btn.innerText = "📋";
+      btn.classList.remove("done");
+    }, 1000);
+  }
+
+  function autoCopy(idx) {
+    var i = 1;
+    function step() {
+      if (i > 6) {
+        statusBox.innerText = "✅ Serial #" + idx + " তথ্য তৈরি ও অটো-কপি সম্পন্ন!";
+        return;
+      }
+      var el = document.getElementById("f-" + idx + "-" + i);
+      i++;
+      if (el && el.value.trim()) {
+        navigator.clipboard.writeText(el.value.trim());
+        setTimeout(step, 220);
+      } else {
+        step();
+      }
     }
+    step();
+  }
 
-    function callGemini(apiKey, prompt, base64Data) {
-        var models = ["gemini-3.8-flash", "gemini-3.5-flash"];
-        var idx = 0;
-
-        function attempt() {
-            if (idx >= models.length) {
-                return Promise.reject(new Error("স্ক্যান ব্যর্থ হয়েছে। আপনার API Key ও ইন্টারনেট চেক করুন।"));
-            }
-            var model = models[idx++];
-            return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + apiKey, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [
-                            { text: prompt },
-                            { inline_data: { mime_type: "image/jpeg", data: base64Data } }
-                        ]
-                    }],
-                    generationConfig: {
-                        response_mime_type: "application/json",
-                        temperature: 0.1
-                    }
-                })
-            }).then(function(r) { return r.json(); }).then(function(res) {
-                if (res.error) throw new Error(res.error.message);
-                if (res.candidates && res.candidates[0]) {
-                    return res.candidates[0].content.parts[0].text;
-                }
-                throw new Error("Empty response");
-            }).catch(function(err) {
-                if (idx < models.length) return attempt();
-                throw err;
-            });
-        }
-        return attempt();
-    }
-
-    function extractData(base64Data, serialNo) {
-        var apiKey = readPersistedKey() || (apiKeyInput.value || "").replace(/\s+/g, '');
-        if (apiKey.length < 10) {
-            alert("আগে ওপরে আপনার Gemini API Key পেস্ট করে Save বাটনে ক্লিক করুন!");
-            unlockApiKey();
-            scanQueue = [];
-            return Promise.resolve();
-        }
-
-        statusMsg.style.color = "#0369a1";
-        statusMsg.innerText = "⏳ Serial #" + serialNo + " স্ক্যান হচ্ছে... অপেক্ষা করুন";
-
-        var prompt = "Extract Bangladesh NID or Birth Registration Certificate details accurately. " +
-            "Rules: 1. doc_type: 'NID' or 'BIRTH_CERT'. " +
-            "2. id_number: 10/13/17 digit NID or 17-digit Birth Registration Number in English digits (0-9). " +
-            "3. dob: Strictly DD-MM-YYYY format (e.g. 12-05-2005). " +
-            "4. name_bn (Bengali) & name_en (UPPERCASE English) - transliterate if only one is shown. " +
-            "5. father_bn & mother_bn (Bengali), father_en & mother_en (English). " +
-            "6. address_bn (Bengali) & address_en (English). " +
-            "Return ONLY JSON: {\"doc_type\":\"NID\",\"name_bn\":\"\",\"name_en\":\"\",\"father_bn\":\"\",\"father_en\":\"\",\"mother_bn\":\"\",\"mother_en\":\"\",\"dob\":\"DD-MM-YYYY\",\"id_number\":\"\",\"address_bn\":\"\",\"address_en\":\"\"}";
-
-        return callGemini(apiKey, prompt, base64Data).then(function(rawText) {
-            var data = JSON.parse(rawText);
-            if (hasPlaceholder) {
-                serialListContainer.innerHTML = "";
-                hasPlaceholder = false;
-            }
-            personCounter++;
-            var idx = personCounter;
-            serialListContainer.insertAdjacentHTML('beforeend', buildPersonCards(idx, data, false));
-            totalCountBadge.innerText = "মোট: " + idx + " জন";
-            return runAutoCopy(idx);
-        }).catch(function(err) {
-            statusMsg.style.color = "#dc2626";
-            statusMsg.innerText = "❌ সমস্যা: " + err.message;
-        });
-    }
-
-    function formatDate(rawDate) {
-        if (!rawDate) return "";
-        var str = String(rawDate).trim();
-        var bnMap = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
-        str = str.replace(/[০-৯]/g, function(d) { return bnMap[d]; });
-
-        var months = {
-            jan:'01', january:'01', feb:'02', february:'02', mar:'03', march:'03',
-            apr:'04', april:'04', may:'05', jun:'06', june:'06', jul:'07', july:'07',
-            aug:'08', august:'08', sep:'09', sept:'09', september:'09',
-            oct:'10', october:'10', nov:'11', november:'11', dec:'12', december:'12'
-        };
-
-        var m1 = str.match(/(\d{1,2})[\s\-\/,]+([a-zA-Z]+)[\s\-\/,]+(\d{4})/);
-        if (m1) {
-            var d1 = m1[1].length < 2 ? '0' + m1[1] : m1[1];
-            var mon = months[m1[2].toLowerCase()] || '01';
-            return d1 + "-" + mon + "-" + m1[3];
-        }
-        var m2 = str.match(/(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d{4})/);
-        if (m2) {
-            var d2 = m2[1].length < 2 ? '0' + m2[1] : m2[1];
-            var mo2 = m2[2].length < 2 ? '0' + m2[2] : m2[2];
-            return d2 + "-" + mo2 + "-" + m2[3];
-        }
-        var m3 = str.match(/(\d{4})[\-\/\.](\d{1,2})[\-\/\.](\d{1,2})/);
-        if (m3) {
-            var mo3 = m3[2].length < 2 ? '0' + m3[2] : m3[2];
-            var d3 = m3[3].length < 2 ? '0' + m3[3] : m3[3];
-            return d3 + "-" + mo3 + "-" + m3[1];
-        }
-        return str;
-    }
-
-    function copyText(text) {
-        if (!text) return;
-        if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(text).catch(function() {});
-        }
-        var hidden = document.getElementById('hiddenClipboard');
-        hidden.value = text;
-        hidden.select();
-        hidden.setSelectionRange(0, 99999);
-        try { document.execCommand('copy'); } catch (e) {}
-    }
-
-    function runAutoCopy(idx) {
-        var fields = ['nameBn', 'nameEn', 'fatherBn', 'motherBn', 'dob', 'nidNumber'];
-        var items = [];
-        fields.forEach(function(f) {
-            var el = document.getElementById('p-' + idx + '-' + f);
-            var val = el ? el.value.trim() : "";
-            if (val) items.push({ field: f, val: val });
-        });
-        if (items.length === 0) return Promise.resolve();
-
-        var i = 0;
-        return new Promise(function(resolve) {
-            function step() {
-                if (i >= items.length) {
-                    statusMsg.style.color = "#048a4b";
-                    statusMsg.innerText = "✅ Serial #" + idx + " তথ্য তৈরি ও অটো-কপি সম্পন্ন!";
-                    resolve();
-                    return;
-                }
-                var item = items[i++];
-                copyText(item.val);
-                var tag = document.getElementById('tag-' + idx + '-' + item.field);
-                if (tag) tag.innerText = "✓ Copied";
-                setTimeout(step, 220);
-            }
-            step();
-        });
-    }
-
-    function manualCopyField(inputId, btn) {
-        var inputEl = document.getElementById(inputId);
-        var val = inputEl ? inputEl.value.trim() : "";
-        if (!val) {
-            alert("এই বক্সে কপি করার মতো কোনো লেখা নেই!");
-            return;
-        }
-        copyText(val);
-        btn.innerHTML = checkIconSvg;
-        btn.classList.add('copied');
-        setTimeout(function() {
-            btn.innerHTML = copyIconSvg;
-            btn.classList.remove('copied');
-        }, 1200);
-    }
-
-    function showPlaceholderCard() {
-        serialListContainer.innerHTML = buildPersonCards(1, {}, true);
-        hasPlaceholder = true;
-        totalCountBadge.innerText = "মোট: ০ জন";
-    }
-
-    function esc(str) {
-        return String(str || "")
-            .replace(/&/g, "&")
-            .replace(/</g, "<")
-            .replace(/>/g, ">")
-            .replace(/"/g, """);
-    }
-
-    function buildPersonCards(idx, data, isPlaceholder) {
-        var bnMap = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
-        var cleanId = (data.id_number || "").replace(/[০-৯]/g, function(d) { return bnMap[d]; }).replace(/\s+/g, '');
-        var idTitle = (data.doc_type === "BIRTH_CERT") ? "Birth Registration Number" : "NID / Birth Number";
-        var autoStatus = isPlaceholder ? "" : "✓ Copied";
-
-        return '' +
-        '<div class="person-serial-wrapper" id="person-wrap-' + idx + '">' +
-            '<span class="serial-divider-tag">Serial #' + idx + '</span>' +
-
-            '<!-- কার্ড ১: Extracted Information (অটো-কপি) -->' +
-            '<div class="white-section-card">' +
-                '<div class="card-header-row">' +
-                    '<h2>Extracted Information</h2>' +
-                    '<span class="pill-auto-copy">✓ Auto-Copy</span>' +
-                '</div>' +
-                '<div class="fields-stack">' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">নাম (Name) <span class="copied-status-text" id="tag-' + idx + '-nameBn">' + autoStatus + '</span></div><input type="text" id="p-' + idx + '-nameBn" value="' + esc(data.name_bn) + '" placeholder="নাম এখানে আসবে"></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-nameBn\', this)">' + copyIconSvg + '</button></div>' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">Name (English) <span class="copied-status-text" id="tag-' + idx + '-nameEn">' + autoStatus + '</span></div><input type="text" id="p-' + idx + '-nameEn" value="' + esc((data.name_en || "").toUpperCase()) + '" placeholder="NAME IN ENGLISH"></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-nameEn\', this)">' + copyIconSvg + '</button></div>' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">পিতার নাম (বাংলা) <span class="copied-status-text" id="tag-' + idx + '-fatherBn">' + autoStatus + '</span></div><input type="text" id="p-' + idx + '-fatherBn" value="' + esc(data.father_bn) + '" placeholder="পিতার নাম এখানে আসবে"></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-fatherBn\', this)">' + copyIconSvg + '</button></div>' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">মাতার নাম (বাংলা) <span class="copied-status-text" id="tag-' + idx + '-motherBn">' + autoStatus + '</span></div><input type="text" id="p-' + idx + '-motherBn" value="' + esc(data.mother_bn) + '" placeholder="মাতার নাম এখানে আসবে"></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-motherBn\', this)">' + copyIconSvg + '</button></div>' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">Date of Birth <span class="copied-status-text" id="tag-' + idx + '-dob">' + autoStatus + '</span></div><input type="text" id="p-' + idx + '-dob" value="' + esc(formatDate(data.dob)) + '" placeholder="DD-MM-YYYY"></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-dob\', this)">' + copyIconSvg + '</button></div>' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">' + idTitle + ' <span class="copied-status-text" id="tag-' + idx + '-nidNumber">' + autoStatus + '</span></div><input type="text" id="p-' + idx + '-nidNumber" value="' + esc(cleanId) + '" placeholder="NID / Birth Number"></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-nidNumber\', this)">' + copyIconSvg + '</button></div>' +
-                '</div>' +
-                '<button type="button" class="btn-re-clipboard" onclick="runAutoCopy(' + idx + ')">🔄 উপরের তথ্যগুলো আবার আলাদাভাবে ক্লিপবোর্ডে জমা করুন</button>' +
-            '</div>' +
-
-            '<!-- কার্ড ২: Parents (EN) & Address (Tap icon to copy) -->' +
-            '<div class="white-section-card">' +
-                '<div class="card-header-row">' +
-                    '<h2>Parents (EN) & Address</h2>' +
-                    '<span class="pill-tap-copy">🔒 Tap icon to copy</span>' +
-                '</div>' +
-                '<div class="fields-stack">' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">Father\'s Name (English)</div><input type="text" id="p-' + idx + '-fatherEn" value="' + esc(data.father_en) + '" placeholder="Father\'s Name"></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-fatherEn\', this)">' + copyIconSvg + '</button></div>' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">Mother\'s Name (English)</div><input type="text" id="p-' + idx + '-motherEn" value="' + esc(data.mother_en) + '" placeholder="Mother\'s Name"></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-motherEn\', this)">' + copyIconSvg + '</button></div>' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">ঠিকানা (বাংলা — Address Bangla)</div><textarea id="p-' + idx + '-addressBn" placeholder="সম্পূর্ণ ঠিকানা (বাংলা)">' + esc(data.address_bn) + '</textarea></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-addressBn\', this)">' + copyIconSvg + '</button></div>' +
-                    '<div class="info-box"><div class="info-content"><div class="info-label">Address (English)</div><textarea id="p-' + idx + '-addressEn" placeholder="Full Address (English)">' + esc(data.address_en) + '</textarea></div><button type="button" class="icon-copy-btn" onclick="manualCopyField(\'p-' + idx + '-addressEn\', this)">' + copyIconSvg + '</button></div>' +
-                '</div>' +
-            '</div>' +
-        '</div>';
-    }
+  // পেজ চালু হওয়ার সাথে সাথে রান হবে
+  loadKey();
+  renderCards(1, {}, false);
 </script>
-
 </body>
 </html>
