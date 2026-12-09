@@ -35,7 +35,6 @@
   .title-area h2 { font-size: 24px; margin-bottom: 4px; }
   .title-area p { font-size: 14px; color: #64748b; }
 
-  /* API Box */
   .api-box {
     background: #ffffff;
     border: 1.5px solid #9be0be;
@@ -84,7 +83,6 @@
     cursor: pointer;
   }
 
-  /* Upload & Camera */
   .upload-box {
     background: #ffffff;
     border: 2px dashed #048a4b;
@@ -157,9 +155,9 @@
     font-weight: bold;
     color: #048a4b;
     margin-bottom: 16px;
+    line-height: 1.4;
   }
 
-  /* Cards */
   .card {
     background: #ffffff;
     border-radius: 20px;
@@ -208,7 +206,7 @@
     color: #64748b;
     margin-bottom: 2px;
   }
-  .field-left input, .field-left textarea {
+  .field-left input {
     width: 100%;
     border: none;
     background: transparent;
@@ -254,7 +252,6 @@
     <p>জাতীয় পরিচয়পত্র বা জন্ম নিবন্ধনের ছবি আপলোড করুন</p>
   </div>
 
-  <!-- API Key Section -->
   <div class="api-box" id="apiBox">
     <input type="text" id="apiInput" placeholder="এখানে Gemini API Key পেস্ট করুন">
     <button type="button" class="btn-save" id="saveBtn">Save</button>
@@ -265,7 +262,6 @@
     <button type="button" class="btn-edit" id="editBtn">পরিবর্তন</button>
   </div>
 
-  <!-- Upload Box -->
   <div class="upload-box" id="uploadBox">
     <div style="font-size:32px; margin-bottom:6px;">📄</div>
     <h3>Upload NID / Birth Image</h3>
@@ -274,23 +270,19 @@
   <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
   <input type="file" id="mobileCamInput" accept="image/*" capture="environment" style="display:none;">
 
-  <!-- Buttons -->
   <div class="btn-row">
     <button type="button" class="btn-cam" id="camBtn">📷 ক্যামেরা দিয়ে তুলুন</button>
     <button type="button" class="btn-reset" id="resetBtn">🗑️ তালিকা রিসেট</button>
   </div>
 
-  <!-- Live Camera -->
   <div id="camArea">
     <video id="video" autoplay playsinline></video>
     <button type="button" class="btn-snap" id="snapBtn">📸 ছবি তুলুন ও স্ক্যান করুন</button>
   </div>
   <canvas id="canvas" style="display:none;"></canvas>
 
-  <!-- Status -->
   <div class="status" id="statusBox">১ম NID বা জন্ম নিবন্ধনের ছবি দিন</div>
 
-  <!-- Cards Container -->
   <div id="cardsContainer"></div>
 </div>
 
@@ -316,7 +308,6 @@
   var serialCount = 0;
   var isEmptyState = true;
 
-  // ১. API Key সেভ ও লোড
   function loadKey() {
     var k = localStorage.getItem("nid_gemini_key") || "";
     if (k.length > 5) {
@@ -335,6 +326,7 @@
     localStorage.setItem("nid_gemini_key", k);
     apiBox.style.display = "none";
     apiLocked.style.display = "flex";
+    statusBox.style.color = "#048a4b";
     statusBox.innerText = "✅ API Key সেভ ও লক হয়েছে! এখন ছবি দিন।";
   };
 
@@ -344,7 +336,6 @@
     apiInput.focus();
   };
 
-  // ২. আপলোড ক্লিক
   uploadBox.onclick = function() {
     fileInput.click();
   };
@@ -365,7 +356,6 @@
     }
   };
 
-  // ৩. ক্যামেরা ওপেন
   camBtn.onclick = function() {
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
@@ -395,7 +385,8 @@
   resetBtn.onclick = function() {
     serialCount = 0;
     isEmptyState = true;
-    renderCards(1, {});
+    renderCards(1, {}, false);
+    statusBox.style.color = "#048a4b";
     statusBox.innerText = "তালিকা রিসেট হয়েছে। ১ম ছবি দিন।";
   };
 
@@ -421,22 +412,15 @@
     reader.readAsDataURL(file);
   }
 
-  // ৪. Gemini API দিয়ে ডেটা বের করা
-  function scanImage(base64Data) {
-    var key = (localStorage.getItem("nid_gemini_key") || apiInput.value).trim();
-    if (key.length < 6) {
-      alert("আগে ওপরে আপনার Gemini API Key দিয়ে Save বাটনে চাপুন!");
-      return;
+  function tryModelsSequential(key, prompt, base64Data, modelList, idx, nextNo) {
+    if (idx >= modelList.length) {
+      return Promise.reject(new Error("সার্ভার এখন খুব ব্যস্ত বা ফ্রি কোটা শেষ। ১৫-২০ সেকেন্ড পর আবার চেষ্টা করুন।"));
     }
+    var currentModel = modelList[idx];
+    statusBox.style.color = "#0369a1";
+    statusBox.innerText = "⏳ Serial #" + nextNo + " স্ক্যান চলছে (" + currentModel + ")...";
 
-    var nextNo = serialCount + 1;
-    statusBox.innerText = "⏳ Serial #" + nextNo + " স্ক্যান চলছে... অপেক্ষা করুন";
-
-    var prompt = "Extract Bangladesh NID or Birth Certificate info. Return ONLY JSON: " +
-      "{\"name_bn\":\"\",\"name_en\":\"\",\"father_bn\":\"\",\"father_en\":\"\",\"mother_bn\":\"\",\"mother_en\":\"\",\"dob\":\"DD-MM-YYYY\",\"id_number\":\"\",\"address_bn\":\"\",\"address_en\":\"\"} " +
-      "Rules: name_en in UPPERCASE, dob in DD-MM-YYYY, id_number in English digits.";
-
-    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + key, {
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + currentModel + ":generateContent?key=" + key, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -451,8 +435,44 @@
     })
     .then(function(res) { return res.json(); })
     .then(function(result) {
-      if (result.error) throw new Error(result.error.message);
-      var text = result.candidates[0].content.parts[0].text;
+      if (result.error) {
+        return new Promise(function(resolve) { setTimeout(resolve, 600); }).then(function() {
+          return tryModelsSequential(key, prompt, base64Data, modelList, idx + 1, nextNo);
+        });
+      }
+      if (result.candidates && result.candidates[0]) {
+        return result.candidates[0].content.parts[0].text;
+      }
+      return tryModelsSequential(key, prompt, base64Data, modelList, idx + 1, nextNo);
+    })
+    .catch(function() {
+      return new Promise(function(resolve) { setTimeout(resolve, 600); }).then(function() {
+        return tryModelsSequential(key, prompt, base64Data, modelList, idx + 1, nextNo);
+      });
+    });
+  }
+
+  function scanImage(base64Data) {
+    var key = (localStorage.getItem("nid_gemini_key") || apiInput.value).trim();
+    if (key.length < 6) {
+      alert("আগে ওপরে আপনার Gemini API Key দিয়ে Save বাটনে চাপুন!");
+      return;
+    }
+
+    var nextNo = serialCount + 1;
+    var prompt = "Extract Bangladesh NID or Birth Certificate info. Return ONLY JSON: " +
+      "{\"name_bn\":\"\",\"name_en\":\"\",\"father_bn\":\"\",\"father_en\":\"\",\"mother_bn\":\"\",\"mother_en\":\"\",\"dob\":\"DD-MM-YYYY\",\"id_number\":\"\",\"address_bn\":\"\",\"address_en\":\"\"} " +
+      "Rules: name_en in UPPERCASE, dob in DD-MM-YYYY, id_number in English digits.";
+
+    var models = [
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-2.0-flash-lite"
+    ];
+
+    tryModelsSequential(key, prompt, base64Data, models, 0, nextNo)
+    .then(function(text) {
       var data = JSON.parse(text);
 
       if (isEmptyState) {
@@ -464,11 +484,11 @@
       autoCopy(serialCount);
     })
     .catch(function(err) {
-      statusBox.innerText = "❌ সমস্যা: " + err.message;
+      statusBox.style.color = "#dc2626";
+      statusBox.innerText = "⚠️ " + err.message;
     });
   }
 
-  // ৫. নিচের দুটি কার্ড তৈরি (Extracted Information + Parents & Address)
   function renderCards(idx, d, append) {
     var html =
       '<div style="margin-bottom:24px;">' +
@@ -522,6 +542,7 @@
     var i = 1;
     function step() {
       if (i > 6) {
+        statusBox.style.color = "#048a4b";
         statusBox.innerText = "✅ Serial #" + idx + " তথ্য তৈরি ও অটো-কপি সম্পন্ন!";
         return;
       }
@@ -537,7 +558,6 @@
     step();
   }
 
-  // পেজ চালু হওয়ার সাথে সাথে রান হবে
   loadKey();
   renderCards(1, {}, false);
 </script>
